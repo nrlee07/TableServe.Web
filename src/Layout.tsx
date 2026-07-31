@@ -1,9 +1,10 @@
-// src/Layout.tsx
+// @ts-ignore
 import "bootstrap/dist/css/bootstrap.min.css";
-import "./App.css";
-import Header from "./Header";
-import AppNav from "./AppNav";
+// @ts-ignore
+import "./assets/bootstrap-icons.svg";
 import { Outlet } from "react-router-dom";
+import AppNav from "./AppNav";
+import Header from "./Header";
 
 function Layout() {
   return (
@@ -16,4 +17,5 @@ function Layout() {
     </>
   );
 }
+
 export default Layout;

@@ -1,4 +1,3 @@
-// src/Header.tsx  (provided — copy as-is; the auth dropdown / Sign in button arrive in Lesson 11)
 import { Link } from "react-router-dom";
 
 function Header() {

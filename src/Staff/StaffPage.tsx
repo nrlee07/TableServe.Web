@@ -1,16 +1,22 @@
-// src/menuItems/MenuItemsPage.tsx
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { IStaff } from "./IStaff";
-import { StaffAPI } from "./StaffAPI";
+import StaffCard from "./StaffCard.tsx";
+import StaffCardSkeleton from "./StaffCardSkeleton";
+import { staffAPI } from "./StaffAPI";
 
-function Staff() {
+function StaffPage() {
+  const [staff, setStaff] = useState<IStaff[]>([]);
   const [loading, setLoading] = useState(false);
-  const [Staff, setStaff] = useState<IStaff[]>([]);
+  const staffCardSkeletons = Array.from(Array(12), (_value, index) => (
+    <StaffCardSkeleton key={index} />
+  ));
 
   async function loadStaff() {
     setLoading(true);
+
     try {
-      const data = await StaffAPI.list();
+      const data = await staffAPI.list();
       setStaff(data);
     } catch (error: any) {
       console.error(error);
@@ -23,43 +29,46 @@ function Staff() {
     loadStaff();
   }, []);
 
+  function removeStaff(staffMember: IStaff) {
+    setStaff((previousStaff) =>
+      previousStaff.filter((member) => member.id !== staffMember.id),
+    );
+  }
+
   return (
     <section className="content container-fluid mx-5 my-2 py-4">
-      <h2 className="pb-4 mb-4 border-bottom border-2">Staff</h2>
-      <section className="list d-flex flex-row flex-wrap bg-light gap-5 p-4 rounded-4">
-        {loading && <p>Loading…</p>}
-        {Staff.map((Staff) => (
-          <div
-            className="card p-4"
-            style={{ width: "23rem" }}
-            key={Staff.id}
+      <div className="d-flex align-items-center justify-content-between pb-4 mb-4 border-bottom border-2">
+        <h2 className="mb-0">Staff</h2>
+        <Link
+          to="/staff/create"
+          className="btn btn-primary d-inline-flex align-items-center justify-content-center"
+          style={{ backgroundColor: "#FF7A00", borderColor: "#FF7A00" }}
+        >
+          <svg
+            className="bi pe-none me-2"
+            width={16}
+            height={16}
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
           >
-          </div>
+            <path d="M8 1a.5.5 0 0 1 .5.5v6h6a.5.5 0 0 1 0 1h-6v6a.5.5 0 0 1-1 0v-6h-6a.5.5 0 0 1 0-1h6v-6A.5.5 0 0 1 8 1Z" />
+          </svg>
+          Add Staff
+        </Link>
+      </div>
+      <section className="list d-flex flex-row flex-wrap gap-5 p-4">
+        {loading && staffCardSkeletons}
+        {staff.map((staffMember) => (
+          <StaffCard
+            key={staffMember.id}
+            staff={staffMember}
+            onRemove={removeStaff}
+          />
         ))}
       </section>
     </section>
   );
 }
 
-export default Staff;
-
- import StaffCardSkeleton from "./StaffCardSkeleton";
-  ...
-  function StaffPage() {
-    const [loading, setLoading] = useState(false);   // already added in Lesson 4
-    const [Staff, setStaff] = useState<IStaff[]>([]);
-   const StaffCardSkeletons = Array.from(Array(12), (_value, index) => (
-     <StaffCardSkeleton key={index} />
-   ));
-    ...
-    return (
-      ...
-      <section className="list d-flex flex-row flex-wrap bg-light gap-5 p-4 rounded-4">
-       {loading && StaffCardSkeleton}
-        {Staff.map((Staff) => (
-          <StaffCard key={Staff.id} Staff={Staff} />
-        ))}
-      </section>
-      ...
-    );
-  }
+export default StaffPage;

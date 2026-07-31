@@ -1,30 +1,24 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import bootstrapIcons from "../assets/bootstrap-icons.svg";
-import { useForm, SubmitHandler } from "react-hook-form";
-import { useState } from "react";
-import { IStaff } from "./IStaff";
-import { ICategory } from "../categories/ICategory";
-import { StaffAPI } from "./StaffAPI";
-import { categoryAPI } from "../categories/CategoryAPI";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import toast from "react-hot-toast";
 import { IStaff } from "./IStaff";
+import { staffAPI } from "./StaffAPI";
 
-const emptyMenuItem: IStaff = {
+const emptyStaff: IStaff = {
   id: undefined,
-  name: "",
-  price: undefined,
-  categoryId: undefined,
-  category: {} as ICategory,
+  firstName: "",
+  lastName: "",
+  username: "",
+  password: "",
+  phone: "",
+  email: "",
+  isManager: false,
+  isAdmin: false,
 };
 
 function StaffForm() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [categories, setCategories] = useState<ICategory[]>([]);
-
-  async function loadCategories() {
-    setCategories(await categoryAPI.list());
-  }
 
   const {
     register,
@@ -32,91 +26,168 @@ function StaffForm() {
     formState: { errors },
   } = useForm<IStaff>({
     defaultValues: async () => {
-      await loadCategories(); // dropdown options, either mode
-      if (!id) return emptyStaff; // Create → blank record
-      return await StaffAPI.find(Number(id)); // Edit → fetch the record
+      if (!id) {
+        return emptyStaff;
+      }
+
+      return await staffAPI.find(Number(id));
     },
   });
 
   const save: SubmitHandler<IStaff> = async (staff) => {
     try {
-      delete Staff.category; // send categoryId, not the embedded object
-      if (!Staff.id)
-        await StaffAPI.post(Staff); // no id → Create
-      else await StaffAPI.put(Staff); // has id → Edit
+      if (!staff.id) {
+        await staffAPI.post(staff);
+      } else {
+        await staffAPI.put(staff);
+      }
     } catch (error: any) {
       toast.error(error.message, { duration: 6000 });
       return;
     }
+
     toast.success("Successfully saved.");
-    navigate("/menuitems");
+    navigate("/staff");
   };
 
   return (
     <form className="d-flex flex-wrap w-75 gap-2" onSubmit={handleSubmit(save)}>
-      <div className="mb-3 w-75">
-        <label htmlFor="name" className="form-label">
-          Name
+      <div className="mb-3 w-50">
+        <label htmlFor="firstName" className="form-label">
+          First Name
         </label>
         <input
-          id="name"
+          id="firstName"
           type="text"
-          {...register("name", { required: "Name is required" })}
-          className={`form-control ${errors?.name && "is-invalid"}`}
+          {...register("firstName", { required: "First name is required" })}
+          className={`form-control ${errors?.firstName && "is-invalid"}`}
         />
-        <div className="invalid-feedback">{errors?.name?.message}</div>
+        <div className="invalid-feedback">{errors?.firstName?.message}</div>
       </div>
-      <div className="mb-3 w-25">
-        <label htmlFor="price" className="form-label">
-          Price
+      <div className="mb-3 w-50">
+        <label htmlFor="lastName" className="form-label">
+          Last Name
         </label>
         <input
-          id="price"
-          type="number"
-          step="0.01"
+          id="lastName"
+          type="text"
+          {...register("lastName", { required: "Last name is required" })}
+          className={`form-control ${errors?.lastName && "is-invalid"}`}
+        />
+        <div className="invalid-feedback">{errors?.lastName?.message}</div>
+      </div>
+      <div className="mb-3 w-50">
+        <label htmlFor="username" className="form-label">
+          Username
+        </label>
+        <input
+          id="username"
+          type="text"
+          {...register("username", {
+            required: "Username is required",
+            maxLength: { value: 50, message: "Username is too long" },
+          })}
+          className={`form-control ${errors?.username && "is-invalid"}`}
+        />
+        <div className="invalid-feedback">{errors?.username?.message}</div>
+      </div>
+      <div className="mb-3 w-50">
+        <label htmlFor="password" className="form-label">
+          Password
+        </label>
+        <input
+          id="password"
+          type="password"
+          {...register("password", {
+            required: "Password is required",
+            maxLength: { value: 60, message: "Password is too long" },
+          })}
+          className={`form-control ${errors?.password && "is-invalid"}`}
+        />
+        <div className="invalid-feedback">{errors?.password?.message}</div>
+      </div>
+      <div className="mb-3 w-50">
+        <label htmlFor="email" className="form-label">
+          Email
+        </label>
+        <input
+          id="email"
+          type="email"
           {...register("email", {
-            valueAsNumber: true,
-            required: "Email is required",
+            pattern: {
+              value: /^$|^\S+@\S+\.\S+$/,
+              message: "Enter a valid email",
+            },
           })}
           className={`form-control ${errors?.email && "is-invalid"}`}
         />
         <div className="invalid-feedback">{errors?.email?.message}</div>
       </div>
       <div className="mb-3 w-50">
-        <label htmlFor="categoryId" className="form-label">
-          Category
+        <label htmlFor="phone" className="form-label">
+          Phone
         </label>
-        <select
-          id="categoryId"
-          {...register("categoryId", {
-            valueAsNumber: true,
-            required: "Category is required",
-          })}
-          className={`form-select ${errors?.categoryId && "is-invalid"}`}
-        >
-          <option value="">Select Category…</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <div className="invalid-feedback">{errors?.categoryId?.message}</div>
+        <input
+          id="phone"
+          type="text"
+          {...register("phone")}
+          className="form-control"
+        />
+      </div>
+      <div className="mb-3 w-100">
+        <label className="form-label d-block">Roles</label>
+        <div className="form-check form-check-inline">
+          <input
+            {...register("isManager")}
+            id="isManager"
+            type="checkbox"
+            className="form-check-input"
+          />
+          <label htmlFor="isManager" className="form-check-label">
+            Manager
+          </label>
+        </div>
+        <div className="form-check form-check-inline">
+          <input
+            {...register("isAdmin")}
+            id="isAdmin"
+            type="checkbox"
+            className="form-check-input"
+          />
+          <label htmlFor="isAdmin" className="form-check-label">
+            Admin
+          </label>
+        </div>
       </div>
       <div className="d-flex justify-content-end w-100 mt-4">
-        <Link to="/menuitems" className="btn btn-outline-primary me-2">
+        <Link
+          to="/staff"
+          className="btn me-2"
+          style={{
+            color: "#ff0000",
+            borderColor: "#ff0000",
+            borderWidth: 1,
+            borderStyle: "solid",
+          }}
+        >
           Cancel
         </Link>
-        <button type="submit" className="btn btn-primary">
+        <button
+          type="submit"
+          className="btn btn-primary"
+          style={{ backgroundColor: "#FF7A00", borderColor: "#FF7A00" }}
+        >
           <svg
-            className="bi pe-none me-2"
+            className="bi me-2"
             width={16}
             height={16}
-            fill="#FFFFFF"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            <use xlinkHref={`${bootstrapIcons}#save`} />
+            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4.5L11.5 0H2zm0 1h9v3.5A1.5 1.5 0 0 0 12.5 6H15v8a1 1 0 0 1-1 1h-1v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm10 0.5L14.5 4H12a0.5 0.5 0 0 1-0.5-0.5v-2zM4 15v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3H4z" />
           </svg>
-          Save menu item
+          Save staff member
         </button>
       </div>
     </form>

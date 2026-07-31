@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="three-dots-vertical" viewBox="0 0 16 16">
+    <circle cx="8" cy="3.5" r="1.5" />
+    <circle cx="8" cy="8" r="1.5" />
+    <circle cx="8" cy="12.5" r="1.5" />
+  </symbol>
+  <symbol id="save" viewBox="0 0 16 16">
+    <path d="M2 2h10l2 2v10H2V2zm10 1.5L11.5 4H10V3.5zm-6 1.5h4v3H6V5zm-2 6h8v2H4v-2z" />
+  </symbol>
+</svg>

@@ -1,26 +1,35 @@
-// src/menuItems/StaffAPI.ts
-import { IStaff, Staff } from "./IStaff";
+import { IStaff } from "./IStaff";
 
-const url = "http://localhost:5556/api/staff";
+const url = "http://localhost:5176/api/staff";
 
-  export const StaffAPI = {
-    ...  // list (Lesson 4)
+export const staffAPI = {
+  list(): Promise<IStaff[]> {
+    return fetch(url).then((response) => response.json());
+  },
 
-  find(id: number): Promise<Staff> {
+  find(id: number): Promise<IStaff> {
     return fetch(`${url}/${id}`).then((response) => response.json());
   },
-   post(Staff: IStaff): Promise<Staff> {
-     return fetch(url, {
-       method: "POST",
-       body: JSON.stringify(menuItem),
-       headers: { "Content-Type": "application/json" },
-     }).then((response) => response.json());
-   },
-   put(Staff: IStaff): Promise<IStaff> {
-     return fetch(`${url}/${Staff.id}`, {
-       method: "PUT",
-             body: JSON.stringify(Staff),
-       headers: { "Content-Type": "application/json" },
-     }).then((response) => response.json());
-   },
-  };
+
+  post(staff: IStaff): Promise<IStaff> {
+    return fetch(url, {
+      method: "POST",
+      body: JSON.stringify(staff),
+      headers: { "Content-Type": "application/json" },
+    }).then((response) => response.json());
+  },
+
+  put(staff: IStaff): Promise<IStaff> {
+    return fetch(`${url}/${staff.id}`, {
+      method: "PUT",
+      body: JSON.stringify(staff),
+      headers: { "Content-Type": "application/json" },
+    }).then((response) => response.json());
+  },
+
+  delete(id: number): Promise<Response> {
+    return fetch(`${url}/${id}`, {
+      method: "DELETE",
+    });
+  },
+};
