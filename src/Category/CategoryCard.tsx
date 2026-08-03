@@ -4,6 +4,7 @@ import { ICategory } from "./ICategory";
 import { categoryAPI } from "./CategoryApI";
 
 
+
 interface ICategoryCardProps {
   category: ICategory;
   onRemove: (category: ICategory) => void;

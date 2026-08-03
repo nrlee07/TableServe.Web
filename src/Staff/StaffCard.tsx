@@ -1,8 +1,8 @@
 import { IStaff } from "./IStaff";
 import Dropdown from "react-bootstrap/Dropdown";
 import { Link } from "react-router-dom";
-import { formatPhoneNumber } from "../utility/formatUtilities";
 import { staffAPI } from "./StaffAPI";
+import { formatPhoneNumber } from "../utility/formatUtilities";
 
 interface IStaffCardProps {
   staff: IStaff;
@@ -55,7 +55,7 @@ function StaffCard({ staff, onRemove }: IStaffCardProps) {
               <span className="badge text-bg-dark mt-1">Manager</span>
             )}{" "}
             {staff.isAdmin && (
-              <span className="badge text-bg-primary mt-1">Admin</span>
+              <span className="badge text-bg-warning bg-opacity-100 mt-1">Attdmin</span>
             )}
           </div>
         </div>

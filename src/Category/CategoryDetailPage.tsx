@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ICategory } from "./ICategory";
-import { CategoryAPI } from "./CategoryAPI";
+import { categoryAPI } from "./CategoryApI";
+
+
 
 function CategoryDetailPage() {
   const { id } = useParams<{ id: string }>();
