@@ -10,12 +10,14 @@ import OrderHeader from "./OrderHeader";
 import type { IOrderItem } from "../orderItems/IOrderItem";
 import { orderItemAPI } from "../orderItems/OrderItemAPI";
 import { formatCurrency } from "../utility/formatUtilities";
+import { useStaffContext } from "../App";
 
 interface ICancelForm {
   cancellationReason: string | undefined;
 }
 
 function OrderDetailPage() {
+  const { staff } = useStaffContext();
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<IOrder | undefined>(undefined);
@@ -128,6 +130,9 @@ function OrderDetailPage() {
     loadOrder();
   }, []);
 
+   const isOwnOrder = order?.staffId === staff?.id;
+   const canCancel = isOwnOrder || staff?.isManager;
+
   return (
     <section className="content container-fluid mx-5 my-2 py-4">
       <Modal show={isCancelOpen} onHide={closeCancel}>
@@ -157,6 +162,7 @@ function OrderDetailPage() {
                 type="button"
                 className="btn btn-outline-primary"
                 onClick={closeCancel}
+                disabled={!canCancel}
               >
                 Cancel
               </button>

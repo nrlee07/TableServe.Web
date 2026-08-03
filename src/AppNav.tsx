@@ -1,8 +1,10 @@
 import Nav from "react-bootstrap/Nav";
 import { Link, useLocation } from "react-router-dom";
+import { useStaffContext } from "./App";
 
 function AppNav() {
   const location = useLocation();
+  const { staff } = useStaffContext();
 
   return (
     <Nav
@@ -15,6 +17,9 @@ function AppNav() {
       <Nav.Item as="li" className="text-secondary fw-bold mb-2">
         Serve
       </Nav.Item>
+      
+       {staff?.isAdmin && (
+
       <Nav.Item as="li">
         <Nav.Link eventKey="/orders" as={Link} to="/orders">
           <svg
@@ -30,6 +35,7 @@ function AppNav() {
           Orders
         </Nav.Link>
       </Nav.Item>
+       )}
       <Nav.Item as="li">
         <Nav.Link eventKey="/menuitems" as={Link} to="/menuitems">
           <svg

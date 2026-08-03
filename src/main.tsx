@@ -18,13 +18,21 @@ import OrdersPage from "./order/OrderPage";
 import OrderDetailPage from "./order/OrderDetailPage";
 import CategoriesPage from "./category/CategoryPage";
 import CategoryDetailPage from "./category/CategoryDetailPage";
+import IndexPage from "./IndexPage";
+import App from "./App";
+import SignInPage from "./account/SignInPage";
 
 const router = createBrowserRouter([
+   {
+     path: "/",
+     element: <App />,             // outer wrapper — holds Context + Toaster
+     errorElement: <ErrorPage />,  // moved up here from the Layout route
+     children: [
+       { path: "signin", element:<SignInPage /> },   // sibling of Layout → no shell
   {
     element: <Layout />,
-    errorElement: <ErrorPage />,
     children: [
-      { index: true, element: <OrdersPage /> },
+      { index: true, element: <IndexPage /> },
       { path: "menuitems", element: <MenuItemsPage /> },
       { path: "menuitems/create", element: <MenuItemCreatePage /> },
       { path: "menuitems/edit/:id", element: <MenuItemEditPage /> },
@@ -44,7 +52,9 @@ const router = createBrowserRouter([
       { path: "staff/create", element: <StaffCreatePage /> },
       { path: "staff/edit/:id", element: <StaffEditPage /> },
     ],
-  },
+   },
+  ],
+ },
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
