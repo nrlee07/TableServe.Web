@@ -13,6 +13,20 @@ export const orderAPI = {
   find(id: number): Promise<IOrder> {
     return fetch(`${url}/${id}`).then((response) => response.json());
   },
+  post(order: IOrder): Promise<IOrder> {
+    return fetch(url, {
+      method: "POST",
+      body: JSON.stringify(order),
+      headers: { "Content-Type": "application/json" },
+    }).then((response) => response.json());
+  },
+  put(order: IOrder): Promise<IOrder> {
+    return fetch(`${url}/${order.id}`, {
+      method: "PUT",
+      body: JSON.stringify(order),
+      headers: { "Content-Type": "application/json" },
+    }).then((response) => response.json());
+  },
   startPreparing(id: number) {
     return fetch(`${url}/${id}/startpreparing`, { method: "PUT" });
   },
@@ -26,7 +40,8 @@ export const orderAPI = {
     return fetch(`${url}/${id}/cancel`, {
       method: "PUT",
       body: JSON.stringify(cancellationReason),
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json"          
+  },
     });
   },
 };

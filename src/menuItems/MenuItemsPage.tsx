@@ -4,6 +4,7 @@ import { IMenuItem } from "./IMenuItem";
 import MenuItemCard from "./MenuItemCard";
 import MenuItemCardSkeleton from "./MenuItemCardSkeleton.tsx";
 import { menuItemAPI } from "./MenuItemAPI";
+import toast from "react-hot-toast";
 
 function MenuItemsPage() {
   const [loading, setLoading] = useState(false);
@@ -18,7 +19,7 @@ function MenuItemsPage() {
       const data = await menuItemAPI.list();
       setMenuItems(data);
     } catch (error: any) {
-      console.error(error);
+      toast.error(error.message, { duration: 6000 });
     } finally {
       setLoading(false);
     }
@@ -27,6 +28,12 @@ function MenuItemsPage() {
   useEffect(() => {
     loadMenuItems();
   }, []);
+
+
+     function removeMenuItem(deleted: IMenuItem) {
+     setMenuItems(menuItems.filter((menuItem) => menuItem.id !== deleted.id));
+   }
+
 
   return (
     <section className="content container-fluid mx-5 my-2 py-4">
@@ -52,9 +59,15 @@ function MenuItemsPage() {
       </div>
       <section className="list d-flex flex-row flex-wrap bg-light gap-4 p-4 rounded-4">
         {loading && menuItemCardSkeletons}
-        {menuItems.map((menuItem) => (
-          <MenuItemCard key={menuItem.id} menuItem={menuItem} />
-        ))}
+        {menuItems.map(
+          (menuItem) => (
+              <MenuItemCard
+                key={menuItem.id}
+                menuItem={menuItem}
+                onRemove={removeMenuItem}
+              />
+            ),
+        )}
       </section>
     </section>
   );

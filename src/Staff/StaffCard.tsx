@@ -51,11 +51,12 @@ function StaffCard({ staff, onRemove }: IStaffCardProps) {
           <span>{formatPhoneNumber(staff.phone)}</span>
           <span>{staff.email}</span>
           <div className="mt-3">
+            
             {staff.isManager && (
-              <span className="badge text-bg-dark mt-1">Manager</span>
-            )}{" "}
+              <span className="badge text-bg-primary mt-1">Manager</span>
+            )}
             {staff.isAdmin && (
-              <span className="badge text-bg-warning bg-opacity-100 mt-1">Attdmin</span>
+              <span className="badge text-bg-dark mt-1">Admin</span>
             )}
           </div>
         </div>

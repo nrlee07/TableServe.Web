@@ -1,12 +1,15 @@
 import Dropdown from "react-bootstrap/Dropdown";
 import { Link } from "react-router-dom";
 import { IMenuItem } from "./IMenuItem";
+import { menuItemAPI } from "./MenuItemAPI";
+import toast from "react-hot-toast";
 
 interface IMenuItemCardProps {
-  menuItem: IMenuItem;
+menuItem: IMenuItem;
+onRemove: (menuItem: IMenuItem) => void;
 }
 
-function MenuItemCard({ menuItem }: IMenuItemCardProps) {
+function MenuItemCard({ menuItem, onRemove }: IMenuItemCardProps) {
   return (
     <div className="card p-4 position-relative" style={{ width: "23rem" }}>
       <div className="d-flex justify-content-end">
@@ -23,15 +26,27 @@ function MenuItemCard({ menuItem }: IMenuItemCardProps) {
           </Dropdown.Toggle>
           <Dropdown.Menu>
             <Dropdown.Item as={Link} to={`/menuitems/edit/${menuItem.id}`}>
-              Edit
+            <Dropdown.Item as="a" href="#" onClick={async (event) => {
+           event.preventDefault();
+           if (confirm("Are you sure you want to delete this menu item?") && menuItem.id) {
+             try {
+               await menuItemAPI.delete(menuItem.id);
+               onRemove(menuItem);                     // update parent state
+               toast.success("Successfully deleted.");
+             } catch (error: any) {
+               toast.error(error.message, { duration: 6000 });
+             }
+           }
+         }}>Delete</Dropdown.Item>
             </Dropdown.Item>
           </Dropdown.Menu>
         </Dropdown>
       </div>
-      <span className="fs-4 fw-medium">{menuItem.name}</span>
-      <span className="fs-5 fw-light">${menuItem.price}</span>
-    </div>
+      <span className="fs-4 lh-l fw-medium">{menuItem.name}</span>
+<span className="fs-5 fw-light">${menuItem.price}</span>
+<div className="badge bg-secondary text-white">{menuItem.category?.name}</div>
+</div>
   );
-}
+};
 
 export default MenuItemCard;
